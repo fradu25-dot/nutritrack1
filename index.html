@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10231d">
+<meta name="description" content="Jurnal alimentar și calculator nutrițional personal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>NutriTrack</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1411;--panel:#14221c;--panel2:#1b2c24;--line:#294237;--text:#edf5ef;--muted:#a6b8ad;--green:#73d6a0;--red:#ff8c83;--amber:#f2c879;--blue:#8fc4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:90px}
+header{padding:22px 18px 14px;background:linear-gradient(130deg,#142c22,#102019);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.head{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:23px;margin:0;letter-spacing:.2px}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+main{max-width:980px;margin:auto;padding:16px;display:grid;gap:14px}
+nav{display:flex;gap:7px;overflow:auto;max-width:980px;margin:15px auto 0;padding:0 16px}
+nav button{white-space:nowrap}
+button,input,select,textarea{font:inherit}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 13px;cursor:pointer}
+button.primary{background:var(--green);color:#092016;border-color:var(--green);font-weight:700}
+button.active{background:#244a37;border-color:var(--green);color:var(--green)}
+button.danger{color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:14px 0 8px;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0d1914;color:var(--text);min-width:0}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:10px}
+.metric{background:var(--panel2);border-radius:12px;padding:12px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:23px;margin-top:3px;overflow-wrap:anywhere}
+.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.progress{height:9px;background:#293b32;border-radius:20px;overflow:hidden;margin:7px 0}.progress span{display:block;height:100%;background:var(--green);border-radius:20px}
+.foodrow,.mealrow,.historyrow{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.foodrow:last-child,.mealrow:last-child{border:0}.foodrow button,.mealrow button{padding:6px 9px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;font-size:11px;color:var(--muted)}
+.tabs{display:none}.tab{display:none}.tab.active{display:grid;gap:14px}
+.notice{border-left:3px solid var(--amber);padding:9px 11px;background:#28251a;color:#e8d9b2;border-radius:7px;font-size:12px}
+.good{color:var(--green)}.bad{color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}
+footer{max-width:980px;margin:0 auto;padding:10px 16px 30px;color:var(--muted);font-size:11px}
+#installBtn{display:none}
+@media(min-width:700px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+@media(max-width:420px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>NutriTrack</h1><p>Jurnal alimentar · calculator metabolic · progres</p></div><button id="installBtn" class="primary">Instalează</button></div>
+<nav id="nav">
+<button class="active" data-tab="today">Astăzi</button><button data-tab="add">Adaugă masă</button><button data-tab="profile">Profil & obiective</button><button data-tab="progress">Progres</button><button data-tab="data">Date & backup</button>
+</nav></header>
+<main>
+<section id="today" class="tab active">
+<div class="panel wide"><div class="row"><h2>Rezumatul zilei</h2><input id="dayDate" type="date" style="max-width:155px"></div>
+<div class="grid3"><div class="metric"><small>Consum</small><strong id="sumKcal">0</strong><small>kcal</small></div><div class="metric"><small>Obiectiv</small><strong id="targetKcal">—</strong><small>kcal</small></div><div class="metric"><small>Rămase</small><strong id="leftKcal">—</strong><small>kcal</small></div></div>
+<div class="progress"><span id="kcalBar" style="width:0%"></span></div><div class="row tiny"><span id="kcalPct">0% din obiectiv</span><span id="dayGoalName">Configurează profilul</span></div>
+</div>
+<div class="panel"><h2>Macronutrienți</h2><div id="macroSummary"></div></div>
+<div class="panel"><h2>Mesele zilei</h2><div id="todayMeals" class="muted">Nu există mese înregistrate.</div><button class="primary" data-goto="add" style="width:100%;margin-top:12px">+ Adaugă alimente</button></div>
+<div class="panel"><h2>Indicatori metabolici</h2><div class="grid"><div class="metric"><small>Metabolism bazal (BMR)</small><strong id="bmrVal">—</strong><small>kcal/zi</small></div><div class="metric"><small>Necesar estimat (TDEE)</small><strong id="tdeeVal">—</strong><small>kcal/zi</small></div></div><p class="tiny" id="bmiLine"></p></div>
+</section>
+<section id="add" class="tab">
+<div class="panel wide"><h2>Adaugă aliment</h2>
+<div class="field"><label>Caută în baza locală sau online</label><input id="foodSearch" placeholder="Ex. iaurt grecesc, ovăz, produs marcă..."></div>
+<div class="actions"><button id="searchLocal">Caută în baza locală</button><button id="searchOnline">Caută Open Food Facts</button></div>
+<div class="field" style="margin-top:12px"><label>Scanează cod de bare / introdu codul</label><div class="row"><input id="barcode" inputmode="numeric" placeholder="Cod EAN" /><button id="lookupBarcode">Caută</button></div></div>
+<div id="foodResults" class="tiny muted">Alege un aliment din rezultate. Valorile sunt raportate la 100 g/ml.</div>
+</div>
+<div class="panel"><h2>Aliment selectat</h2><div id="selectedFood" class="muted">Selectează un aliment.</div>
+<div class="grid"><div class="field"><label>Cantitate (g/ml)</label><input id="amount" type="number" min="0.1" step="0.1" value="100"></div><div class="field"><label>Masă</label><select id="mealType"><option>Mic dejun</option><option>Gustare</option><option>Prânz</option><option>Cină</option><option>Altă masă</option></select></div></div>
+<div id="foodPreview" class="metric">Calculul va apărea aici.</div><button id="addFood" class="primary" style="width:100%;margin-top:12px" disabled>Adaugă în jurnal</button>
+</div>
+<div class="panel"><h2>Produs personalizat</h2><p class="tiny">Introdu valorile de pe etichetă per 100 g/ml.</p>
+<div class="field"><label>Denumire</label><input id="customName" placeholder="Ex. Iaurt Pilos 2%"></div>
+<div class="grid"><div class="field"><label>kcal</label><input id="customK" type="number" min="0"></div><div class="field"><label>Proteine (g)</label><input id="customP" type="number" min="0" step=".1"></div><div class="field"><label>Carbohidrați (g)</label><input id="customC" type="number" min="0" step=".1"></div><div class="field"><label>Grăsimi (g)</label><input id="customF" type="number" min="0" step=".1"></div><div class="field"><label>Fibre (g)</label><input id="customFi" type="number" min="0" step=".1"></div></div>
+<button id="saveCustom">Salvează alimentul</button></div>
+</section>
+<section id="profile" class="tab">
+<div class="panel"><h2>Profil antropometric</h2><div class="grid"><div class="field"><label>Sex biologic pentru formulă</label><select id="sex"><option value="male">Masculin</option><option value="female">Feminin</option></select></div><div class="field"><label>Vârstă (ani)</label><input id="age" type="number" min="14" max="110"></div><div class="field"><label>Înălțime (cm)</label><input id="height" type="number" min="100" max="230"></div><div class="field"><label>Greutate actuală (kg)</label><input id="weight" type="number" min="25" max="350" step=".1"></div></div>
+<div class="field"><label>Nivel general de activitate</label><select id="activity"><option value="1.2">Sedentar · 1,20</option><option value="1.375">Ușor activ · 1,375</option><option value="1.55">Moderat activ · 1,55</option><option value="1.725">Foarte activ · 1,725</option><option value="1.9">Extrem de activ · 1,90</option></select></div>
+<div class="field"><label>Obiectiv</label><select id="goal"><option value="cut">Cutting</option><option value="maintain">Menținere</option><option value="bulk">Bulking</option></select></div>
+<div class="grid"><div class="field"><label>Deficit (%)</label><input id="deficit" type="number" min="5" max="25" value="15"></div><div class="field"><label>Surplus (%)</label><input id="surplus" type="number" min="5" max="20" value="10"></div><div class="field"><label>Proteine (g/kg)</label><input id="proteinFactor" type="number" min=".8" max="2.8" step=".1" value="1.8"></div><div class="field"><label>Grăsimi (g/kg)</label><input id="fatFactor" type="number" min=".5" max="1.5" step=".1" value=".8"></div></div>
+<div class="field"><label>Ritm dorit de schimbare (kg/săptămână), opțional</label><input id="rate" type="number" min="0" max="1.5" step=".1" placeholder="Nu este folosit la calculul inițial"></div>
+<button id="saveProfile" class="primary" style="width:100%">Salvează profilul și recalculează</button>
+</div>
+<div class="panel"><h2>Rezultat metabolic</h2><div class="grid"><div class="metric"><small>BMR · Mifflin-St Jeor</small><strong id="profileBmr">—</strong><small>kcal/zi</small></div><div class="metric"><small>TDEE estimat</small><strong id="profileTdee">—</strong><small>kcal/zi</small></div><div class="metric"><small>Obiectiv caloric</small><strong id="profileTarget">—</strong><small>kcal/zi</small></div><div class="metric"><small>IMC</small><strong id="profileBmi">—</strong><small>kg/m²</small></div></div><div id="macroTargets" style="margin-top:12px"></div><p class="tiny">Formulă BMR: Mifflin-St Jeor. TDEE = BMR × factor de activitate. Estimările trebuie ajustate după tendința greutății pe 2–4 săptămâni.</p></div>
+<div class="panel"><h2>Informații medicale opționale</h2><div class="field"><label>Afecțiuni, tratamente, restricții alimentare</label><textarea id="medical"></textarea></div><div class="field"><label>Analize și valori relevante (cu unități și dată)</label><textarea id="labs"></textarea></div><p class="notice">Aceste informații sunt păstrate local și nu sunt interpretate automat ca diagnostic. Nu introduce date pe care nu dorești să le păstrezi pe dispozitiv.</p></div>
+</section>
+<section id="progress" class="tab">
+<div class="panel"><h2>Greutate în timp</h2><div class="grid"><div class="field"><label>Data</label><input id="weightDate" type="date"></div><div class="field"><label>Greutate (kg)</label><input id="weightEntry" type="number" min="25" max="350" step=".1"></div></div><button id="addWeight">Înregistrează greutatea</button><div id="weightHistory"></div></div>
+<div class="panel"><h2>Istoric caloric</h2><div id="calorieHistory" class="muted">Înregistrează mese pentru a vedea istoricul.</div><p class="tiny">Media calorică se calculează doar pentru zilele în care există înregistrări.</p></div>
+</section>
+<section id="data" class="tab">
+<div class="panel"><h2>Backup și restaurare</h2><p class="tiny">Exportă profilul, alimentele personalizate, mesele și istoricul greutății într-un fișier JSON. Păstrează o copie într-un loc sigur.</p><div class="actions"><button id="exportData" class="primary">Exportă backup</button><button id="importButton">Importă backup</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+<div class="panel"><h2>Confidențialitate și stocare</h2><p>Profilul, jurnalul, produsele personalizate și istoricul sunt păstrate în memoria locală a browserului (IndexedDB). Căutarea online trimite doar termenul căutat sau codul de bare către Open Food Facts.</p><p class="tiny">Nu există cont, sincronizare între dispozitive sau transmitere automată a datelor medicale. Pentru sincronizare și autentificare ar fi necesar un backend securizat separat.</p><button id="clearData" class="danger">Șterge toate datele locale</button></div>
+<div class="panel"><h2>Despre baza de date</h2><p class="tiny">Alimentele generice incluse sunt valori orientative. Produsele ambalate sunt preluate din Open Food Facts; datele sunt furnizate de comunitate și pot fi incomplete sau greșite. Verifică eticheta produsului.</p><p class="tiny">Open Food Facts API: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">world.openfoodfacts.org</a></p></div>
+</section>
+</main>
+<footer>NutriTrack · estimări nutriționale, nu diagnostic sau prescripție medicală. Caloriile din activitatea fizică nu se adaugă separat dacă factorul de activitate le include deja.</footer>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,24 @@
+{
+  "name": "NutriTrack",
+  "short_name": "NutriTrack",
+  "description": "Jurnal alimentar și calculator nutrițional personal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1411",
+  "theme_color": "#10231d",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
